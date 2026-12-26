@@ -10,6 +10,7 @@ from telegram import Update
 from telegram.constants import ParseMode
 from telegram.ext import (
     Application,
+    CommandHandler,
     ContextTypes,
     MessageHandler,
     filters,
@@ -69,6 +70,14 @@ async def _send_notice(context, chat_id: int, text: str):
     last_notice[chat_id] = sent
     asyncio.create_task(_delete_later(sent, NOTICE_DELETE_AFTER))
     return sent
+
+
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.effective_message.reply_text(
+        "আসসালামু আলাইকুম! আমি মহিলা মাদ্রাসা বট। আমাকে গ্রুপে অ্যাড করে "
+        "অ্যাডমিন করলেই নিয়মগুলো চালু হবে: ১৫০ অক্ষরের বেশি মেসেজ নয়, "
+        "ফরওয়ার্ড নয়, বট অ্যাড নয়, স্লাশ কমান্ড নয়।"
+    )
 
 
 async def hide_join_left(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -148,6 +157,7 @@ async def check_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 def main():
     app = Application.builder().token(BOT_TOKEN).build()
+    app.add_handler(CommandHandler("start", start))
     app.add_handler(MessageHandler(filters.StatusUpdate.NEW_CHAT_MEMBERS, hide_join_left))
     app.add_handler(MessageHandler(filters.StatusUpdate.LEFT_CHAT_MEMBER, hide_join_left))
     app.add_handler(MessageHandler(filters.COMMAND, delete_command))
